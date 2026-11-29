@@ -4,22 +4,11 @@ import { Toolbar } from "./Toolbar";
 import type { Widget, Overlay } from "@/types";
 import { clampWidget } from "./editor-helpers";
 import { WidgetLibrary } from "./WidgetLibrary";
-import type { WidgetRegistryItem, Ratio, WidgetType } from "./editor-constants";
+import { RESOLUTIONS } from "./editor-constants";
 import { EditorSettings } from "./EditorSettings";
 import { EditorCanvas, useFitScale } from "./EditorCanvas";
 import { useCallback, useEffect, useId, useState } from "react";
-import { RESOLUTIONS } from "./editor-constants";
-
-/* return like
-
-[
-  { value: "16/9", label: "Landscape (16:9)" },
-  ...
-]
-
-*/
-
-// right imports
+import type { WidgetRegistryItem, Ratio, WidgetType } from "./editor-constants";
 
 type EditorProps = {
   overlay: Overlay;
@@ -33,11 +22,14 @@ const Editor = ({ overlay, initialWidgets }: EditorProps) => {
   const [isSaving, setIsSaving] = useState(false);
   const [ratio, setRatio] = useState<Ratio>("16/9");
   const [widgets, setWidgets] = useState<Widget[]>(initialWidgets);
-  const [selectedWidget, setSelectedWidget] = useState<Widget | null>(null);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
 
   const renderedWidgets = new Map();
   const canvasSize = RESOLUTIONS[ratio];
   const { stageRef, scale } = useFitScale(canvasSize.width, canvasSize.height);
+
+  const selectedWidget =
+    widgets.find((widget) => widget.id === selectedId) ?? null;
 
   const addWidget = useCallback(
     (type: WidgetType, item: WidgetRegistryItem, x = 200, y = 200) => {
@@ -54,7 +46,7 @@ const Editor = ({ overlay, initialWidgets }: EditorProps) => {
 
       renderedWidgets.set(type, item.component);
       setWidgets((current) => [...current, widget]);
-      setSelectedWidget(widget);
+      setSelectedId(widget.id);
       setIsDirty(true);
     },
     [canvasSize],
@@ -67,7 +59,7 @@ const Editor = ({ overlay, initialWidgets }: EditorProps) => {
           if (widget.id !== id) return widget;
 
           const updated = clampWidget({ ...widget, ...values }, canvasSize);
-          setSelectedWidget(updated);
+          setSelectedId(widget.id);
           return updated;
         });
       });
@@ -78,7 +70,7 @@ const Editor = ({ overlay, initialWidgets }: EditorProps) => {
   );
 
   const deleteWidget = useCallback((id: string) => {
-    setSelectedWidget((current) => (current?.id === id ? null : current));
+    setSelectedId((current) => (current === id ? null : current));
     setWidgets((current) => current.filter((widget) => widget.id !== id));
     setIsDirty(true);
   }, []);
@@ -185,8 +177,8 @@ const Editor = ({ overlay, initialWidgets }: EditorProps) => {
         <EditorCanvas
           size={canvasSize}
           widgets={widgets}
-          selectedId={selectedWidget}
-          onSelect={setSelectedWidget}
+          selectedId={selectedId}
+          onSelect={setSelectedId}
           onUpdate={updateWidget}
           onDrop={handleDrop}
           stageRef={stageRef}

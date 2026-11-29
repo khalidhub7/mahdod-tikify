@@ -10,8 +10,6 @@ import { NumberField, SelectField } from "./EditorFields";
 import { Button } from "@/components/ui/shadcn/button";
 import { Trash2 } from "lucide-react";
 
-
-
 const OverlaySettings = ({
   ratio,
   onUpdateOverlay,
@@ -111,7 +109,7 @@ type WidgetSettingsProps = {
   size: Size;
   onUpdateWidget: (id: string, values: Partial<Widget>) => void;
   onDeleteWidget: (id: string) => void;
-}
+};
 
 const WidgetSettings = ({
   widget,
