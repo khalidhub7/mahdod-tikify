@@ -22,9 +22,6 @@ type SelectFieldProps = {
 type WidgetItemProps = {
   widget: Widget;
   scale: number;
-  selected: boolean;
-  onSelect: (id: string) => void;
-  onUpdate: (id: string, values: Partial<Widget>) => void;
 };
 
 export type { WidgetLabel, Size };

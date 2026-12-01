@@ -1,41 +1,42 @@
 "use client";
 
-import type { Widget, Overlay } from "@/types";
-import type { Size } from "./editor-types";
-import { BACKGROUNDS, Ratio } from "./editor-constants";
-import { MIN_WIDGET_H, MIN_WIDGET_W } from "./editor-constants";
-
-import { RATIO_OPTIONS } from "./editor-constants";
-import { NumberField, SelectField } from "./EditorFields";
-import { Button } from "@/components/ui/shadcn/button";
+import type { Widget } from "@/types";
 import { Trash2 } from "lucide-react";
+import { RATIO_OPTIONS } from "./editor-constants";
+import { selectSelectedId } from "./useEditorStore";
+import { Button } from "@/components/ui/shadcn/button";
+import { Ratio, RESOLUTIONS } from "./editor-constants";
+import { NumberField, SelectField } from "./EditorFields";
+import { MIN_WIDGET_H, MIN_WIDGET_W } from "./editor-constants";
+import { selectDeleteWidget, selectRatio } from "./useEditorStore";
+import { selectUpdateWidget, useEditorStore } from "./useEditorStore";
+import { selectSelectedWidget, selectUpdateRatio } from "./useEditorStore";
 
-const OverlaySettings = ({
-  ratio,
-  onUpdateOverlay,
-}: {
-  ratio: Ratio;
-  onUpdateOverlay: (ratio?: Ratio) => void;
-}) => (
-  <section className="space-y-fluid-4">
-    <h3
-      className={`
+const OverlaySettings = () => {
+  const ratio = useEditorStore(selectRatio);
+  const setRatio = useEditorStore(selectUpdateRatio);
+
+  return (
+    <section className="space-y-fluid-4">
+      <h3
+        className={`
         text-fluid-xs font-medium text-muted-foreground
       `}
-    >
-      OVERLAY SETTINGS
-    </h3>
+      >
+        OVERLAY SETTINGS
+      </h3>
 
-    <div className="grid grid-cols-2 gap-fluid-4 lg:grid-cols-1">
-      <SelectField
-        label="Aspect ratio"
-        value={ratio}
-        options={RATIO_OPTIONS}
-        onChange={(value) => onUpdateOverlay(value as Ratio)}
-      />
-    </div>
-  </section>
-);
+      <div className="grid grid-cols-2 gap-fluid-4 lg:grid-cols-1">
+        <SelectField
+          label="Aspect ratio"
+          value={ratio}
+          options={RATIO_OPTIONS}
+          onChange={(value) => setRatio(value as Ratio)}
+        />
+      </div>
+    </section>
+  );
+};
 
 const DeleteWidgetButton = ({ onDelete }: { onDelete: () => void }) => (
   <Button
@@ -50,118 +51,83 @@ const DeleteWidgetButton = ({ onDelete }: { onDelete: () => void }) => (
   </Button>
 );
 
-const WidgetPositionFields = ({
-  widget,
-  size,
-  onUpdateWidget,
-}: {
-  widget: Widget;
-  size: Size;
-  onUpdateWidget: (id: string, values: Partial<Widget>) => void;
-}) => (
-  <>
-    <NumberField
-      label="X"
-      value={widget.x}
-      min={0}
-      max={size.width - widget.w}
-      onChange={(value) => onUpdateWidget(widget.id, { x: value })}
-    />
-    <NumberField
-      label="Y"
-      value={widget.y}
-      min={0}
-      max={size.height - widget.h}
-      onChange={(value) => onUpdateWidget(widget.id, { y: value })}
-    />
-  </>
-);
+const WidgetPositionFields = () => {
+  const selectedWidget = useEditorStore(selectSelectedWidget);
+  const ratio = useEditorStore(selectRatio);
+  const size = RESOLUTIONS[ratio];
+  const updateWidget = useEditorStore(selectUpdateWidget);
 
-const WidgetSizeFields = ({
-  widget,
-  size,
-  onUpdateWidget,
-}: {
-  widget: Widget;
-  size: Size;
-  onUpdateWidget: (id: string, values: Partial<Widget>) => void;
-}) => (
-  <>
-    <NumberField
-      label="Width"
-      value={widget.w}
-      min={MIN_WIDGET_W}
-      max={size.width - widget.x}
-      onChange={(value) => onUpdateWidget(widget.id, { w: value })}
-    />
-    <NumberField
-      label="Height"
-      value={widget.h}
-      min={MIN_WIDGET_H}
-      max={size.height - widget.y}
-      onChange={(value) => onUpdateWidget(widget.id, { h: value })}
-    />
-  </>
-);
-
-type WidgetSettingsProps = {
-  widget: Widget;
-  size: Size;
-  onUpdateWidget: (id: string, values: Partial<Widget>) => void;
-  onDeleteWidget: (id: string) => void;
+  return selectedWidget ? (
+    <>
+      <NumberField
+        label="X"
+        value={selectedWidget.x}
+        min={0}
+        max={size.width - selectedWidget.w}
+        onChange={(value) => updateWidget(selectedWidget.id, { x: value })}
+      />
+      <NumberField
+        label="Y"
+        value={selectedWidget.y}
+        min={0}
+        max={size.height - selectedWidget.h}
+        onChange={(value) => updateWidget(selectedWidget.id, { y: value })}
+      />
+    </>
+  ) : undefined;
 };
 
-const WidgetSettings = ({
-  widget,
-  size,
-  onUpdateWidget,
-  onDeleteWidget,
-}: WidgetSettingsProps) => (
-  <section className="space-y-fluid-4 border-t pt-fluid-5">
-    <div className="flex items-center justify-between">
-      <h3 className="text-fluid-xs font-medium text-muted-foreground">
-        WIDGET SETTINGS
-      </h3>
+const WidgetSizeFields = () => {
+  const selectedWidget = useEditorStore(selectSelectedWidget);
+  const ratio = useEditorStore(selectRatio);
+  const size = RESOLUTIONS[ratio];
+  const updateWidget = useEditorStore(selectUpdateWidget);
 
-      <DeleteWidgetButton onDelete={() => onDeleteWidget(widget.id)} />
-    </div>
-
-    <div className="grid grid-cols-2 gap-fluid-4 md:grid-cols-1">
-      <WidgetPositionFields
-        widget={widget}
-        size={size}
-        onUpdateWidget={onUpdateWidget}
+  return selectedWidget ? (
+    <>
+      <NumberField
+        label="Width"
+        value={selectedWidget.w}
+        min={MIN_WIDGET_W}
+        max={size.width - selectedWidget.x}
+        onChange={(value) => updateWidget(selectedWidget.id, { w: value })}
       />
-      <WidgetSizeFields
-        widget={widget}
-        size={size}
-        onUpdateWidget={onUpdateWidget}
+      <NumberField
+        label="Height"
+        value={selectedWidget.h}
+        min={MIN_WIDGET_H}
+        max={size.height - selectedWidget.y}
+        onChange={(value) => updateWidget(selectedWidget.id, { h: value })}
       />
-    </div>
-  </section>
-);
-
-type EditorSettingsProps = {
-  overlay: Overlay;
-  settingsId: string;
-  ratio: Ratio;
-  selectedWidget: Widget | null;
-  size: Size;
-  onUpdateOverlay: (ratio?: Ratio) => void;
-  onUpdateWidget: (id: string, values: Partial<Widget>) => void;
-  onDeleteWidget: (id: string) => void;
+    </>
+  ) : undefined;
 };
 
-const EditorSettings = ({
-  settingsId,
-  ratio,
-  selectedWidget,
-  size,
-  onUpdateOverlay,
-  onUpdateWidget,
-  onDeleteWidget,
-}: EditorSettingsProps) => (
-  /* Settings */
+const WidgetSettings = () => {
+  const deleteWidget = useEditorStore(selectDeleteWidget);
+  const selectedId = useEditorStore(selectSelectedId) as string;
+
+  return (
+    <section className="space-y-fluid-4 border-t pt-fluid-5">
+      <div className="flex items-center justify-between">
+        <h3 className="text-fluid-xs font-medium text-muted-foreground">
+          WIDGET SETTINGS
+        </h3>
+
+        <DeleteWidgetButton onDelete={() => deleteWidget(selectedId)} />
+      </div>
+
+      <div className="grid grid-cols-2 gap-fluid-4 md:grid-cols-1">
+        <WidgetPositionFields />
+        <WidgetSizeFields />
+      </div>
+    </section>
+  );
+};
+
+type EditorSettingsProps = { settingsId: string };
+
+const EditorSettings = ({ settingsId }: EditorSettingsProps) => (
   <aside
     id={settingsId}
     className={`
@@ -180,16 +146,9 @@ const EditorSettings = ({
     </h2>
 
     <div className="space-y-fluid-5">
-      <OverlaySettings ratio={ratio} onUpdateOverlay={onUpdateOverlay} />
+      <OverlaySettings />
 
-      {selectedWidget && (
-        <WidgetSettings
-          widget={selectedWidget}
-          size={size}
-          onUpdateWidget={onUpdateWidget}
-          onDeleteWidget={onDeleteWidget}
-        />
-      )}
+      <WidgetSettings />
     </div>
   </aside>
 );

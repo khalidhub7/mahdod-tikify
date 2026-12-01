@@ -1,5 +1,5 @@
-import { Editor } from "@/components/dashboard/editor/Editor";
 import { createClient } from "@/lib/supabase/server";
+import { Editor } from "@/components/dashboard/editor/Editor";
 
 const metadata = {
   title: "Edit overlay",
@@ -14,11 +14,9 @@ const EditOverlay = async ({ params }: Props) => {
   const supabase = await createClient();
 
   // Get overlay
-  const { data: overlay, error } = await supabase
+  const { data: overlay, error: overlayError } = await supabase
     .from("overlays")
-    .select(
-      "id, name, tiktok_username, user_id, is_active, ratio, created_at, updated_at",
-    )
+    .select("id, ratio")
     .eq("id", id)
     .single();
 
@@ -28,11 +26,39 @@ const EditOverlay = async ({ params }: Props) => {
     .select("id, overlay_id, widget_type, x, y, w, h")
     .eq("overlay_id", id);
 
-  if (!overlay) {
-    throw new Error("overlay not found");
+  if (overlayError || !overlay) {
+    return (
+      <div
+        className={`
+          h-screen flex items-center justify-center
+          text-fluid-3xl text-pink-400 font-medium
+          `}
+      >
+        Overlay not found
+      </div>
+    );
   }
 
-  return <Editor overlay={overlay} initialWidgets={initialWidgets ?? []} />;
+  if (widgetsError || !initialWidgets) {
+    return (
+      <div
+        className={`
+          h-screen flex items-center justify-center
+          text-fluid-3xl text-pink-400 font-medium
+          `}
+      >
+        Failed to load widgets
+      </div>
+    );
+  }
+
+  return (
+    <Editor
+      key={overlay.id}
+      overlay={overlay}
+      initialWidgets={initialWidgets}
+    />
+  );
 };
 
 export { metadata };

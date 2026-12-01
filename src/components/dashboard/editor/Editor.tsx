@@ -2,103 +2,83 @@
 
 import { Toolbar } from "./Toolbar";
 import type { Widget, Overlay } from "@/types";
-import { clampWidget } from "./editor-helpers";
 import { WidgetLibrary } from "./WidgetLibrary";
-import { RESOLUTIONS } from "./editor-constants";
+import { RESOLUTIONS, WIDGETS } from "./editor-constants";
 import { EditorSettings } from "./EditorSettings";
-import { EditorCanvas, useFitScale } from "./EditorCanvas";
-import { useCallback, useEffect, useId, useState } from "react";
-import type { WidgetRegistryItem, Ratio, WidgetType } from "./editor-constants";
+import { useEffect, useId, useState, useRef } from "react";
+import { EditorCanvas } from "./EditorCanvas";
+import { selectRatio, useEditorStore } from "./useEditorStore";
+import { selectAddWidget, selectDeleteWidget } from "./useEditorStore";
+import {
+  selectHasUnsavedChanges,
+  
+  selectSelectedWidget,
+} from "./useEditorStore";
+import type { Ratio, WidgetType } from "./editor-constants";
+import { selectResetEditor } from "./useEditorStore";
+
+// calculate a scale that fits the canvas inside the available stage
+const useFitScale = (width: number, height: number) => {
+  const [scale, setScale] = useState<number | null>(null);
+  const previewContainerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const previewContainer = previewContainerRef.current;
+    if (!previewContainer) return;
+
+    const observer = new ResizeObserver(([entry]) => {
+      const previewWidth = entry.contentRect.width;
+      const previewHeight = entry.contentRect.height;
+
+      if (previewWidth === 0 || previewHeight === 0) return;
+
+      /* why the smaller value?
+      because the canvas must fit in BOTH directions */
+      setScale(Math.min(previewWidth / width, previewHeight / height, 1));
+    });
+
+    observer.observe(previewContainer);
+    return () => observer.disconnect();
+  }, [width, height]);
+
+  return { previewContainerRef, scale };
+};
 
 type EditorProps = {
-  overlay: Overlay;
+  overlay: Partial<Overlay>;
   initialWidgets: Array<Widget>;
 };
 
 const Editor = ({ overlay, initialWidgets }: EditorProps) => {
-  // states
+  // hooks
   const settingsId = useId();
-  const [isDirty, setIsDirty] = useState(false);
+
+  // states
   const [isSaving, setIsSaving] = useState(false);
-  const [ratio, setRatio] = useState<Ratio>("16/9");
-  const [widgets, setWidgets] = useState<Widget[]>(initialWidgets);
-  const [selectedId, setSelectedId] = useState<string | null>(null);
 
-  const renderedWidgets = new Map();
+  // store
+  const hasUnsavedChanges = useEditorStore(selectHasUnsavedChanges);
+  const selectedWidget = useEditorStore(selectSelectedWidget);
+
+  // actions
+  const addWidget = useEditorStore(selectAddWidget);
+  const deleteWidget = useEditorStore(selectDeleteWidget);
+  const resetEditor = useEditorStore(selectResetEditor);
+  
+
+  // derived
+  const ratio = useEditorStore(selectRatio);
   const canvasSize = RESOLUTIONS[ratio];
-  const { stageRef, scale } = useFitScale(canvasSize.width, canvasSize.height);
-
-  const selectedWidget =
-    widgets.find((widget) => widget.id === selectedId) ?? null;
-
-  const addWidget = useCallback(
-    (type: WidgetType, item: WidgetRegistryItem, x = 200, y = 200) => {
-      const widget: Widget = clampWidget(
-        {
-          id: crypto.randomUUID(),
-          widget_type: type,
-          x,
-          y,
-          ...item.defaultSize,
-        },
-        canvasSize,
-      );
-
-      renderedWidgets.set(type, item.component);
-      setWidgets((current) => [...current, widget]);
-      setSelectedId(widget.id);
-      setIsDirty(true);
-    },
-    [canvasSize],
+  const { previewContainerRef, scale } = useFitScale(
+    canvasSize.width,
+    canvasSize.height,
   );
-
-  const updateWidget = useCallback(
-    (id: string, values: Partial<Widget>) => {
-      setWidgets((widgets) => {
-        return widgets.map((widget) => {
-          if (widget.id !== id) return widget;
-
-          const updated = clampWidget({ ...widget, ...values }, canvasSize);
-          setSelectedId(widget.id);
-          return updated;
-        });
-      });
-
-      setIsDirty(true);
-    },
-    [canvasSize],
-  );
-
-  const deleteWidget = useCallback((id: string) => {
-    setSelectedId((current) => (current === id ? null : current));
-    setWidgets((current) => current.filter((widget) => widget.id !== id));
-    setIsDirty(true);
-  }, []);
-
-  const updateOverlay = (ratio?: Ratio) => {
-    let updated = false;
-    if (ratio) {
-      setRatio(ratio);
-      updated = true;
-    }
-    // keep widgets inside when the resolution changes
-    if (updated) {
-      setWidgets((current) =>
-        current.map((widget) =>
-          clampWidget(widget, RESOLUTIONS[ratio as Ratio]),
-        ),
-      );
-      setIsDirty(true);
-    }
-  };
 
   const handleSave = async () => {
-    setIsSaving(true);
-
     try {
-      // TODO: send { ratio, background, widgets } to an API route (validate with zod),
+      setIsSaving(true);
+      // TODO: send { ratio, widgets } to an API route (validate with zod),
       // then mark as saved only after the request succeeds
-      setIsDirty(false);
     } finally {
       setIsSaving(false);
     }
@@ -108,28 +88,39 @@ const Editor = ({ overlay, initialWidgets }: EditorProps) => {
     event.preventDefault();
     if (scale === null) return;
 
-    const widget = JSON.parse(
+    const type = JSON.parse(
       event.dataTransfer.getData("application/widget"),
-    ) as { type: WidgetType; item: WidgetRegistryItem };
+    ) as WidgetType;
+
+    const Widgetregistry = WIDGETS[type];
 
     // the rect is scaled, so convert screen pixels back to logical pixels
     const bounds = event.currentTarget.getBoundingClientRect();
 
     const x =
-      (event.clientX - bounds.left) / scale - widget.item.defaultSize.w / 2;
+      (event.clientX - bounds.left) / scale - Widgetregistry.defaultSize.w / 2;
     const y =
-      (event.clientY - bounds.top) / scale - widget.item.defaultSize.h / 2;
-
-    addWidget(widget.type, widget.item, x, y);
+      (event.clientY - bounds.top) / scale - Widgetregistry.defaultSize.h / 2;
+    addWidget(type, Widgetregistry, x, y);
   };
 
-  // delete the selected widget with the Delete or Backspace key
+  // init db state
+  useEffect(() => {
+    resetEditor(initialWidgets, overlay.ratio as Ratio);
+    
+  }, [overlay.id, resetEditor]);
+
+  // delete the selected widget with the Delete or backspace key
   useEffect(() => {
     if (!selectedWidget) return;
 
     const onKeyDown = (event: KeyboardEvent) => {
       const target = event.target as HTMLElement;
-      if (target.closest("input, select, textarea")) return;
+      if (
+        target instanceof HTMLElement &&
+        target.closest("input, select, textarea")
+      )
+        return;
 
       if (event.key === "Delete" || event.key === "Backspace") {
         deleteWidget(selectedWidget.id);
@@ -138,17 +129,17 @@ const Editor = ({ overlay, initialWidgets }: EditorProps) => {
 
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [selectedWidget, deleteWidget]);
+  }, [selectedWidget?.id, deleteWidget]);
 
   // warn before leaving with unsaved changes
   useEffect(() => {
-    if (!isDirty) return;
+    if (!hasUnsavedChanges) return;
 
     const onBeforeUnload = (event: BeforeUnloadEvent) => event.preventDefault();
 
     window.addEventListener("beforeunload", onBeforeUnload);
     return () => window.removeEventListener("beforeunload", onBeforeUnload);
-  }, [isDirty]);
+  }, [hasUnsavedChanges]);
 
   return (
     // dvh keeps the editor inside the visible viewport on mobile browsers
@@ -159,8 +150,7 @@ const Editor = ({ overlay, initialWidgets }: EditorProps) => {
         `}
     >
       <Toolbar
-        overlayId={overlay.id}
-        isDirty={isDirty}
+        overlayId={overlay.id as string}
         isSaving={isSaving}
         onSave={handleSave}
       />
@@ -172,29 +162,15 @@ const Editor = ({ overlay, initialWidgets }: EditorProps) => {
           md:grid-cols-[2fr_5fr] lg:grid-cols-[1fr_3fr_1fr]
           `}
       >
-        <WidgetLibrary onAddWidget={addWidget} />
+        <WidgetLibrary />
 
         <EditorCanvas
-          size={canvasSize}
-          widgets={widgets}
-          selectedId={selectedId}
-          onSelect={setSelectedId}
-          onUpdate={updateWidget}
           onDrop={handleDrop}
-          stageRef={stageRef}
+          stageRef={previewContainerRef}
           scale={scale}
         />
 
-        <EditorSettings
-          ratio={ratio}
-          settingsId={settingsId}
-          overlay={overlay}
-          selectedWidget={selectedWidget}
-          size={canvasSize}
-          onUpdateOverlay={updateOverlay}
-          onUpdateWidget={updateWidget}
-          onDeleteWidget={deleteWidget}
-        />
+        <EditorSettings settingsId={settingsId} />
       </div>
     </div>
   );

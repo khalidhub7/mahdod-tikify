@@ -17,7 +17,7 @@ const CmntVote = memo(
   }: CmntVoteProps) => (
     <div
       className={`
-        bg-gray-600/5 shadow-md
+        bg-taupe-500/30 shadow-md
         flex h-14 w-60 items-center justify-around rounded-xl
         `}
     >

@@ -2,6 +2,7 @@
 ├── README.md
 ├── components.json
 ├── dev.sh
+├── dump.txt
 ├── eslint.config.mjs
 ├── next-env.d.ts
 ├── next.config.ts
@@ -24,12 +25,12 @@
 │   │   │   │   └── register
 │   │   │   │       └── page.tsx
 │   │   │   ├── (main)
-│   │   │   │   ├── dashboard
-│   │   │   │   │   ├── edit
-│   │   │   │   │   │   └── [id]
-│   │   │   │   │   │       └── page.tsx
-│   │   │   │   │   └── page.tsx
 │   │   │   │   ├── layout.tsx
+│   │   │   │   └── page.tsx
+│   │   │   ├── dashboard
+│   │   │   │   ├── edit
+│   │   │   │   │   └── [id]
+│   │   │   │   │       └── page.tsx
 │   │   │   │   └── page.tsx
 │   │   │   └── layout.tsx
 │   │   ├── api
@@ -60,7 +61,23 @@
 │   │   │   ├── RegisterForm.tsx
 │   │   │   └── VerificationToast.tsx
 │   │   ├── dashboard
-│   │   │   └── CopyOverlayUrlButton.tsx
+│   │   │   ├── CopyOverlayUrlButton.tsx
+│   │   │   ├── CreateOverlayDialog.tsx
+│   │   │   ├── DeleteOverlayButton.tsx
+│   │   │   ├── ToggleOverlaySwitch.tsx
+│   │   │   ├── editor
+│   │   │   │   ├── Editor.tsx
+│   │   │   │   ├── EditorCanvas.tsx
+│   │   │   │   ├── EditorFields.tsx
+│   │   │   │   ├── EditorSettings.tsx
+│   │   │   │   ├── Toolbar.tsx
+│   │   │   │   ├── WidgetLibrary.tsx
+│   │   │   │   ├── editor-constants.ts
+│   │   │   │   ├── editor-helpers.ts
+│   │   │   │   ├── editor-types.ts
+│   │   │   │   └── useEditorStore.ts
+│   │   │   └── widgets
+│   │   │       └── CmntVote.tsx
 │   │   ├── layout
 │   │   │   ├── Brand.tsx
 │   │   │   ├── DarkModeToggle.tsx
@@ -86,12 +103,19 @@
 │   │       │   ├── ripple-button.tsx
 │   │       │   └── ripple-link.tsx
 │   │       ├── shadcn
+│   │       │   ├── aspect-ratio.tsx
 │   │       │   ├── avatar.tsx
 │   │       │   ├── button.tsx
 │   │       │   ├── card.tsx
+│   │       │   ├── dialog.tsx
+│   │       │   ├── dropdown-menu.tsx
+│   │       │   ├── field.tsx
 │   │       │   ├── input.tsx
 │   │       │   ├── label.tsx
-│   │       │   └── sheet.tsx
+│   │       │   ├── separator.tsx
+│   │       │   ├── sheet.tsx
+│   │       │   ├── switch.tsx
+│   │       │   └── table.tsx
 │   │       └── vengenceui
 │   │           └── spotlight-navbar.tsx
 │   ├── lib
@@ -105,6 +129,7 @@
 │   │   ├── utils.ts
 │   │   └── validations
 │   │       ├── auth.schema.ts
+│   │       ├── overlay.schema.ts
 │   │       └── redirect-validation.ts
 │   ├── proxy.ts
 │   ├── types
@@ -115,10 +140,17 @@
 ├── supabase
 │   ├── config.toml
 │   └── migrations
-│       ├── 20261106083510_create_profiles_table.sql
-│       ├── 20261107002628_create_overlays_table.sql
-│       └── 20261108075922_create_widgets_table.sql
+│       ├── 20261123060657_create_profiles_table.sql
+│       ├── 20261123060743_create_overlays_table.sql
+│       ├── 20261123060809_create_widgets_table.sql
+│       ├── 20261123062513_rename_updated_at_functions.sql
+│       ├── 20261124053646_grant_service_role_overlays_permissions.sql
+│       ├── 20261124064301_grant_authenticated_overlays_widgets_permissions.sql
+│       ├── 20261124085913_grant_service_role_activate_overlay_permission.sql
+│       ├── 20261124102011_update_activate_overlay_logic.sql
+│       ├── 20261127112037_rename_component_to_widget_type.sql
+│       └── 20261128051250_add_ratio_to_overlays.sql
 ├── test.js
 └── tsconfig.json
 
-38 directories, 83 files
+40 directories, 113 files

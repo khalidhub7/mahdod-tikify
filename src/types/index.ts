@@ -1,3 +1,4 @@
+import type { Ratio } from "@/components/dashboard/editor/editor-constants";
 import type { WidgetType } from "@/components/dashboard/editor/editor-constants";
 
 type Widget = {
@@ -13,7 +14,7 @@ type Overlay = {
   id: string;
   user_id: string;
   name: string;
-  ratio: string;
+  ratio?: Ratio;
   tiktok_username: string;
   is_active: boolean;
   created_at: string;

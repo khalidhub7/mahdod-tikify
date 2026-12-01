@@ -1,11 +1,11 @@
 "use client";
 
 import { useId, useState } from "react";
+import { clamp } from "./editor-helpers";
+import { SELECT_CLASS } from "./editor-constants";
 import { Input } from "@/components/ui/shadcn/input";
 import { Label } from "@/components/ui/shadcn/label";
 import type { NumberFieldProps, SelectFieldProps } from "./editor-types";
-import { clamp } from "./editor-helpers";
-import { SELECT_CLASS } from "./editor-constants";
 
 export const NumberField = ({
   label,

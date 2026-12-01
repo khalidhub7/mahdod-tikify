@@ -1,46 +1,24 @@
 "use client";
 
+import { useEditorStore } from "./useEditorStore";
+import { selectAddWidget } from "./useEditorStore";
 import { WidgetRegistryItem, WIDGETS, WidgetType } from "./editor-constants";
 
-type WidgetLibraryProps = {
-  onAddWidget: (
-    type: WidgetType,
-    item: WidgetRegistryItem,
-    x?: number,
-    y?: number,
-  ) => void;
-};
+type WidgetLibraryItemProps = { type: WidgetType; item: WidgetRegistryItem };
 
-type WidgetLibraryItemProps = {
-  type: WidgetType;
-  item: WidgetRegistryItem;
-  onAddWidget: (
-    type: WidgetType,
-    item: WidgetRegistryItem,
-    x?: number,
-    y?: number,
-  ) => void;
-};
-
-const WidgetLibraryItem = ({
-  type,
-  item,
-  onAddWidget,
-}: WidgetLibraryItemProps) => {
+const WidgetLibraryItem = ({ type, item }: WidgetLibraryItemProps) => {
   const Comp = item.component;
-  const widget = { type, item } satisfies {
-    type: WidgetType;
-    item: WidgetRegistryItem;
-  };
+
+  const addWidget = useEditorStore(selectAddWidget);
 
   return (
     <button
       type="button"
       draggable
       onDragStart={(event) =>
-        event.dataTransfer.setData("application/widget", JSON.stringify(widget))
+        event.dataTransfer.setData("application/widget", JSON.stringify(type))
       }
-      onClick={() => onAddWidget(type, item)}
+      onClick={() => addWidget(type, item)}
       className={`
         p-fluid-4 text-fluid-sm md:w-full
         flex items-center gap-fluid-4
@@ -55,7 +33,7 @@ const WidgetLibraryItem = ({
   );
 };
 
-export const WidgetLibrary = ({ onAddWidget }: WidgetLibraryProps) => (
+export const WidgetLibrary = () => (
   /* Widget library */
   <aside
     className={`
@@ -73,12 +51,7 @@ export const WidgetLibrary = ({ onAddWidget }: WidgetLibraryProps) => (
     <div className="flex md:flex-col gap-fluid-3">
       {(Object.entries(WIDGETS) as [WidgetType, WidgetRegistryItem][]).map(
         ([type, item]) => (
-          <WidgetLibraryItem
-            key={type}
-            type={type}
-            item={item}
-            onAddWidget={onAddWidget}
-          />
+          <WidgetLibraryItem key={type} type={type} item={item} />
         ),
       )}
     </div>
