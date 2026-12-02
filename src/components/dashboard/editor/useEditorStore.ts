@@ -12,6 +12,7 @@ type EditorState = {
   selectedId: string | null;
   ratio: Ratio;
   hasUnsavedChanges: boolean;
+  initialWidgets: Widget[];
 
   // actions
   addWidget: (
@@ -34,6 +35,7 @@ const useEditorStore = create<EditorState>((set) => ({
   selectedId: null,
   ratio: "16/9",
   hasUnsavedChanges: false,
+  initialWidgets: [],
 
   // Add widget
   addWidget: (type: WidgetType, item: WidgetRegistryItem, x = 200, y = 200) =>
@@ -116,6 +118,7 @@ const useEditorStore = create<EditorState>((set) => ({
   resetEditor: (widgets, ratio) =>
     set({
       widgets,
+      initialWidgets: widgets,
       selectedId: null,
       ratio,
       hasUnsavedChanges: false,
@@ -127,6 +130,7 @@ const selectWidgets = (s: EditorState) => s.widgets;
 const selectSelectedId = (s: EditorState) => s.selectedId;
 const selectRatio = (s: EditorState) => s.ratio;
 const selectHasUnsavedChanges = (s: EditorState) => s.hasUnsavedChanges;
+const selectinitialwidgets = (s: EditorState) => s.initialWidgets;
 
 // Derived selectors
 const selectSelectedWidget = (s: EditorState) =>
@@ -141,7 +145,7 @@ const selectUpdateRatio = (s: EditorState) => s.updateRatio;
 const selectResetEditor = (s: EditorState) => s.resetEditor;
 
 export { useEditorStore };
-export { selectResetEditor };
+export { selectResetEditor, selectinitialwidgets };
 export { selectUpdateRatio, selectRatio };
 export { selectAddWidget, selectDeleteWidget, selectUpdateWidget };
 export { selectSelectedId, selectHasUnsavedChanges };

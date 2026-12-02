@@ -7,15 +7,20 @@ import { RESOLUTIONS, WIDGETS } from "./editor-constants";
 import { EditorSettings } from "./EditorSettings";
 import { useEffect, useId, useState, useRef } from "react";
 import { EditorCanvas } from "./EditorCanvas";
-import { selectRatio, useEditorStore } from "./useEditorStore";
+import {
+  selectinitialwidgets,
+  selectRatio,
+  selectWidgets,
+  useEditorStore,
+} from "./useEditorStore";
 import { selectAddWidget, selectDeleteWidget } from "./useEditorStore";
 import {
   selectHasUnsavedChanges,
-  
   selectSelectedWidget,
 } from "./useEditorStore";
 import type { Ratio, WidgetType } from "./editor-constants";
 import { selectResetEditor } from "./useEditorStore";
+import { createClient } from "@/lib/supabase/client";
 
 // calculate a scale that fits the canvas inside the available stage
 const useFitScale = (width: number, height: number) => {
@@ -64,7 +69,6 @@ const Editor = ({ overlay, initialWidgets }: EditorProps) => {
   const addWidget = useEditorStore(selectAddWidget);
   const deleteWidget = useEditorStore(selectDeleteWidget);
   const resetEditor = useEditorStore(selectResetEditor);
-  
 
   // derived
   const ratio = useEditorStore(selectRatio);
@@ -79,6 +83,16 @@ const Editor = ({ overlay, initialWidgets }: EditorProps) => {
       setIsSaving(true);
       // TODO: send { ratio, widgets } to an API route (validate with zod),
       // then mark as saved only after the request succeeds
+
+      const initialWidgets = useEditorStore(selectinitialwidgets);
+      const widgets = useEditorStore(selectWidgets);
+      const supabase = createClient();
+
+      widgets.forEach((w) => {
+        const exists = initialWidgets.some(initW => initW.id === ww);
+
+
+      });
     } finally {
       setIsSaving(false);
     }
@@ -107,7 +121,6 @@ const Editor = ({ overlay, initialWidgets }: EditorProps) => {
   // init db state
   useEffect(() => {
     resetEditor(initialWidgets, overlay.ratio as Ratio);
-    
   }, [overlay.id, resetEditor]);
 
   // delete the selected widget with the Delete or backspace key
