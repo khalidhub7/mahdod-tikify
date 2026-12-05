@@ -2,10 +2,23 @@
 
 import { useId, useState } from "react";
 import { clamp } from "./editor-helpers";
-import { SELECT_CLASS } from "./editor-constants";
 import { Input } from "@/components/ui/shadcn/input";
 import { Label } from "@/components/ui/shadcn/label";
-import type { NumberFieldProps, SelectFieldProps } from "./editor-types";
+
+type NumberFieldProps = {
+  label: string;
+  value: number;
+  min: number;
+  max?: number;
+  onChange: (value: number) => void;
+};
+
+type SelectFieldProps = {
+  label: string;
+  value: string;
+  options: readonly { value: string; label: string }[];
+  onChange: (value: string) => void;
+};
 
 export const NumberField = ({
   label,
@@ -73,7 +86,10 @@ export const SelectField = ({
         id={id}
         value={value}
         onChange={(event) => onChange(event.target.value)}
-        className={SELECT_CLASS}
+        className={`
+          w-full rounded-md px-fluid-4 py-fluid-3
+          border bg-background text-fluid-sm
+          `}
       >
         {options.map((option) => (
           <option key={option.value} value={option.value}>

@@ -1,26 +1,21 @@
 "use client";
 
+import { toast } from "sonner";
 import { Toolbar } from "./Toolbar";
+import { EditorCanvas } from "./EditorCanvas";
 import type { Widget, Overlay } from "@/types";
 import { WidgetLibrary } from "./WidgetLibrary";
-import { RESOLUTIONS, WIDGETS } from "./editor-constants";
 import { EditorSettings } from "./EditorSettings";
-import { useEffect, useId, useState, useRef } from "react";
-import { EditorCanvas } from "./EditorCanvas";
-import {
-  selectinitialwidgets,
-  selectRatio,
-  selectWidgets,
-  useEditorStore,
-} from "./useEditorStore";
-import { selectAddWidget, selectDeleteWidget } from "./useEditorStore";
-import {
-  selectHasUnsavedChanges,
-  selectSelectedWidget,
-} from "./useEditorStore";
-import type { Ratio, WidgetType } from "./editor-constants";
 import { selectResetEditor } from "./useEditorStore";
 import { createClient } from "@/lib/supabase/client";
+import { selectSelectedWidget } from "./useEditorStore";
+import { RESOLUTIONS, WIDGETS } from "./editor-constants";
+import { useEffect, useId, useState, useRef } from "react";
+import { selectHasUnsavedChanges } from "./useEditorStore";
+import type { Ratio, WidgetType } from "./editor-constants";
+import { selectWidgets, useEditorStore } from "./useEditorStore";
+import { selectinitialwidgets, selectRatio } from "./useEditorStore";
+import { selectAddWidget, selectDeleteWidget } from "./useEditorStore";
 
 // calculate a scale that fits the canvas inside the available stage
 const useFitScale = (width: number, height: number) => {
@@ -64,6 +59,8 @@ const Editor = ({ overlay, initialWidgets }: EditorProps) => {
   // store
   const hasUnsavedChanges = useEditorStore(selectHasUnsavedChanges);
   const selectedWidget = useEditorStore(selectSelectedWidget);
+  const lastDbWidgets = useEditorStore(selectinitialwidgets);
+  const widgets = useEditorStore(selectWidgets);
 
   // actions
   const addWidget = useEditorStore(selectAddWidget);
@@ -81,18 +78,52 @@ const Editor = ({ overlay, initialWidgets }: EditorProps) => {
   const handleSave = async () => {
     try {
       setIsSaving(true);
-      // TODO: send { ratio, widgets } to an API route (validate with zod),
-      // then mark as saved only after the request succeeds
+      toast.loading("Saving changes...", { id: "save-editor" });
 
-      const initialWidgets = useEditorStore(selectinitialwidgets);
-      const widgets = useEditorStore(selectWidgets);
       const supabase = createClient();
+      const initialMap = new Map(
+        lastDbWidgets.map((w): [string, Widget] => [w.id, w]),
+      );
+      const currentMap = new Map(
+        widgets.map((w): [string, Widget] => [w.id, w]),
+      );
 
-      widgets.forEach((w) => {
-        const exists = initialWidgets.some(initW => initW.id === ww);
+      // Deleted
+      const removed: Array<string> = lastDbWidgets
+        .filter((w) => !currentMap.has(w.id))
+        .map((w) => w.id);
 
+      // Inserted
+      const inserted: Array<Widget> = widgets.filter(
+        (w) => !initialMap.has(w.id),
+      );
 
+      // Updated
+      const updated: Array<Widget> = widgets.filter((w) => {
+        const initial = initialMap.get(w.id);
+
+        if (!initial) return false;
+
+        return (
+          initial.x !== w.x ||
+          initial.y !== w.y ||
+          initial.w !== w.w ||
+          initial.h !== w.h
+        );
       });
+
+      const { error } = await supabase.rpc("save_editor", {
+        p_overlay_id: overlay.id,
+        p_ratio: ratio,
+        p_inserted: inserted,
+        p_updated: updated,
+        p_deleted: removed,
+      });
+      if (error) throw error;
+
+      toast.success("Changes saved successfully!", { id: "save-editor" });
+    } catch {
+      toast.error("Failed to save changes.", { id: "save-editor" });
     } finally {
       setIsSaving(false);
     }
@@ -102,9 +133,7 @@ const Editor = ({ overlay, initialWidgets }: EditorProps) => {
     event.preventDefault();
     if (scale === null) return;
 
-    const type = JSON.parse(
-      event.dataTransfer.getData("application/widget"),
-    ) as WidgetType;
+    const type = event.dataTransfer.getData("application/widget") as WidgetType;
 
     const Widgetregistry = WIDGETS[type];
 
@@ -145,21 +174,23 @@ const Editor = ({ overlay, initialWidgets }: EditorProps) => {
   }, [selectedWidget?.id, deleteWidget]);
 
   // warn before leaving with unsaved changes
-  useEffect(() => {
+  /* useEffect(() => {
     if (!hasUnsavedChanges) return;
 
     const onBeforeUnload = (event: BeforeUnloadEvent) => event.preventDefault();
 
     window.addEventListener("beforeunload", onBeforeUnload);
     return () => window.removeEventListener("beforeunload", onBeforeUnload);
-  }, [hasUnsavedChanges]);
+  }, [hasUnsavedChanges]); */
 
   return (
     // dvh keeps the editor inside the visible viewport on mobile browsers
     <div
       className={`
-        min-h-[calc(100dvh-4rem)] rounded-xl overflow-hidden
-        flex flex-col border bg-background
+        flex flex-col
+        rounded-xl overflow-hidden m-fluid-2
+        min-h-[calc(100dvh-4rem)]
+        border bg-background
         `}
     >
       <Toolbar

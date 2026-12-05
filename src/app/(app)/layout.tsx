@@ -8,7 +8,7 @@ const AppLayout = ({
   return (
     <>
       {children}
-      <Toaster position="top-center" />
+      <Toaster richColors position="top-center" />
     </>
   );
 };

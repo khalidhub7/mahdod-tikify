@@ -1,11 +1,11 @@
 "use client";
 
+import { memo } from "react";
 import { Rnd } from "react-rnd";
 import { cn } from "@/lib/utils";
 import { Monitor } from "lucide-react";
 import type { WidgetItemProps } from "./editor-types";
 import { RESOLUTIONS, WIDGETS } from "./editor-constants";
-import { memo } from "react";
 import { selectRatio, selectWidgets } from "./useEditorStore";
 import { MIN_WIDGET_W, MIN_WIDGET_H } from "./editor-constants";
 import { useEditorStore, selectSelectedId } from "./useEditorStore";

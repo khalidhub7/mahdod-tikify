@@ -29,13 +29,9 @@ type Ratio = keyof typeof RESOLUTIONS;
 
 const BACKGROUNDS = [{ value: "transparent", label: "Transparent" }];
 
-const MIN_WIDGET_W = 200;
-const MIN_WIDGET_H = 80;
-const DEFAULT_WIDGET_SIZE = { w: 400, h: 120 };
-const SELECT_CLASS = `
-w-full rounded-md px-fluid-4 py-fluid-3
-border bg-background text-fluid-sm
-`;
+const MIN_WIDGET_W = 400;
+const MIN_WIDGET_H = 400;
+
 
 const RATIO_OPTIONS = (Object.keys(RESOLUTIONS) as Ratio[]).map((value) => {
   return {
@@ -46,4 +42,4 @@ const RATIO_OPTIONS = (Object.keys(RESOLUTIONS) as Ratio[]).map((value) => {
 
 export type { WidgetRegistryItem, Ratio, WidgetType };
 export { WIDGETS, BACKGROUNDS, RESOLUTIONS, RATIO_OPTIONS };
-export { MIN_WIDGET_H, MIN_WIDGET_W, DEFAULT_WIDGET_SIZE, SELECT_CLASS };
+export { MIN_WIDGET_H, MIN_WIDGET_W };

@@ -8,6 +8,8 @@ import {
 } from "next/font/google";
 import { siteConfig } from "@/lib/site";
 
+import { TooltipProvider } from "@/components/ui/shadcn/tooltip";
+
 /* Fonts */
 const geist = Geist({
   subsets: ["latin"],
@@ -77,7 +79,9 @@ const RootLayout = ({ children }: Readonly<{ children: React.ReactNode }>) => {
       )}
     >
       <body>
-        <Providers>{children}</Providers>
+        <Providers>
+          <TooltipProvider>{children}</TooltipProvider>
+        </Providers>
       </body>
     </html>
   );
