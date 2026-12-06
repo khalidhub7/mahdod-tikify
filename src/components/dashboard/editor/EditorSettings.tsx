@@ -1,15 +1,16 @@
 "use client";
 
 import { Trash2 } from "lucide-react";
-import { RATIO_OPTIONS } from "./editor-constants";
+import { RATIO_OPTIONS, WIDGETS } from "./editor-constants";
 import { selectSelectedId } from "./useEditorStore";
 import { Button } from "@/components/ui/shadcn/button";
 import { Ratio, RESOLUTIONS } from "./editor-constants";
 import { NumberField, SelectField } from "./EditorFields";
-import { MIN_WIDGET_H, MIN_WIDGET_W } from "./editor-constants";
 import { selectDeleteWidget, selectRatio } from "./useEditorStore";
 import { selectUpdateWidget, useEditorStore } from "./useEditorStore";
 import { selectSelectedWidget, selectUpdateRatio } from "./useEditorStore";
+import { Widget } from "@/types";
+import { getHeight } from "./editor-helpers";
 
 const WidgetSettings = () => {
   const deleteWidget = useEditorStore(selectDeleteWidget);
@@ -20,6 +21,13 @@ const WidgetSettings = () => {
   const size = RESOLUTIONS[ratio];
   const updateWidget = useEditorStore(selectUpdateWidget);
 
+  let minHeight = 0;
+  if (selectedWidget) {
+    const { w, "aspect-ratio": widgetRatio } =
+      WIDGETS[selectedWidget.widget_type].defaultSize;
+    minHeight = getHeight(w, widgetRatio);
+  }
+
   return (
     <section className="space-y-fluid-4 border-t pt-fluid-5">
       <div className="flex items-center justify-between">
@@ -27,16 +35,18 @@ const WidgetSettings = () => {
           WIDGET SETTINGS
         </h3>
 
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon-sm"
-          onClick={() => deleteWidget(selectedId)}
-          aria-label="Delete widget"
-          className="text-red-500 hover:text-red-600"
-        >
-          <Trash2 aria-hidden="true" />
-        </Button>
+        {!selectedWidget ? undefined : (
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon-sm"
+            onClick={() => deleteWidget(selectedId)}
+            aria-label="Delete widget"
+            className="text-red-500 hover:text-red-600"
+          >
+            <Trash2 aria-hidden="true" />
+          </Button>
+        )}
       </div>
 
       <div className="grid grid-cols-2 gap-fluid-4 md:grid-cols-1">
@@ -70,7 +80,7 @@ const WidgetSettings = () => {
             <NumberField
               label="Width"
               value={selectedWidget.w}
-              min={MIN_WIDGET_W}
+              min={WIDGETS[selectedWidget.widget_type].defaultSize.w}
               max={size.width - selectedWidget.x}
               onChange={(value) =>
                 updateWidget(selectedWidget.id, { w: value })
@@ -79,7 +89,7 @@ const WidgetSettings = () => {
             <NumberField
               label="Height"
               value={selectedWidget.h}
-              min={MIN_WIDGET_H}
+              min={minHeight}
               max={size.height - selectedWidget.y}
               onChange={(value) =>
                 updateWidget(selectedWidget.id, { h: value })

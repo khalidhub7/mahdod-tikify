@@ -7,7 +7,7 @@ import { CmntVoteMeta } from "../widgets/CmntVote";
 type WidgetRegistryItem = {
   label: string;
   component: React.ComponentType<any>;
-  defaultSize: { w: number; h: number };
+  defaultSize: { w: number; "aspect-ratio": string };
 };
 
 const WIDGETS = {
@@ -29,10 +29,6 @@ type Ratio = keyof typeof RESOLUTIONS;
 
 const BACKGROUNDS = [{ value: "transparent", label: "Transparent" }];
 
-const MIN_WIDGET_W = 400;
-const MIN_WIDGET_H = 400;
-
-
 const RATIO_OPTIONS = (Object.keys(RESOLUTIONS) as Ratio[]).map((value) => {
   return {
     value,
@@ -42,4 +38,3 @@ const RATIO_OPTIONS = (Object.keys(RESOLUTIONS) as Ratio[]).map((value) => {
 
 export type { WidgetRegistryItem, Ratio, WidgetType };
 export { WIDGETS, BACKGROUNDS, RESOLUTIONS, RATIO_OPTIONS };
-export { MIN_WIDGET_H, MIN_WIDGET_W };

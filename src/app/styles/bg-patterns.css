@@ -55,3 +55,11 @@
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='138.56' viewBox='0 0 240 138.56'%3E%3Cpath d='M40 69.28L80 0H160L200 69.28L160 138.56H80Z' fill='%23fff' fill-opacity='.02'/%3E%3Cpath d='M40 69.28L80 0H160L200 69.28L160 138.56H80ZM0 69.28H40M200 69.28H240' fill='none' stroke='%23fff' stroke-opacity='.06' stroke-width='.75' stroke-linejoin='round'/%3E%3C/svg%3E");
   }
 }
+
+/* praview bg */
+
+/* .preview-bg {
+  background-image: url("https://c4.wallpaperflare.com/wallpaper/879/307/767/audi-rs-4-abbot-rs4-before-hd-wallpaper-preview.jpg");
+  background-size: cover;
+  background-position: center;
+} */

@@ -4,28 +4,38 @@ import { memo } from "react";
 import { Rnd } from "react-rnd";
 import { cn } from "@/lib/utils";
 import { Monitor } from "lucide-react";
-import type { WidgetItemProps } from "./editor-types";
+import { Widget } from "@/types";
 import { RESOLUTIONS, WIDGETS } from "./editor-constants";
 import { selectRatio, selectWidgets } from "./useEditorStore";
-import { MIN_WIDGET_W, MIN_WIDGET_H } from "./editor-constants";
 import { useEditorStore, selectSelectedId } from "./useEditorStore";
 import { selectSelectWidget, selectUpdateWidget } from "./useEditorStore";
 
+import { getHeight } from "./editor-helpers";
+
+type WidgetItemProps = {
+  widget: Widget;
+  scale: number;
+};
+
 const WidgetItem = memo(({ widget, scale }: WidgetItemProps) => {
-  const Comp = WIDGETS[widget.widget_type].component;
+  const { component: Comp, defaultSize } = WIDGETS[widget.widget_type];
 
   const selectWidget = useEditorStore(selectSelectWidget);
   const updateWidget = useEditorStore(selectUpdateWidget);
   const selectedId = useEditorStore(selectSelectedId);
-
   const isSelected = selectedId === widget.id;
+
+  const minWidth = defaultSize.w;
+  const minHeight = getHeight(minWidth, defaultSize["aspect-ratio"]);
+
+  const widgetRatio = defaultSize["aspect-ratio"];
 
   return (
     <Rnd
       scale={scale}
       bounds="parent"
-      minWidth={MIN_WIDGET_W}
-      minHeight={MIN_WIDGET_H}
+      minWidth={minWidth}
+      minHeight={minHeight}
 
       position={{ x: widget.x, y: widget.y }}
       size={{ width: widget.w, height: widget.h }}
@@ -35,33 +45,34 @@ const WidgetItem = memo(({ widget, scale }: WidgetItemProps) => {
       onDragStop={(_, data) =>
         updateWidget(widget.id, { x: data.x, y: data.y })
       }
-      onResizeStop={(_, __, ref, ___, position) =>
+      onResizeStop={(_, __, ref, ___, position) => {
+        const w = ref.offsetWidth;
+        const h = getHeight(w, widgetRatio);
+
         updateWidget(widget.id, {
           x: position.x,
           y: position.y,
-          w: ref.offsetWidth,
-          h: ref.offsetHeight,
-        })
-      }
+          w,
+          h,
+        });
+      }}
 
       style={{ touchAction: "none" }}
-      className={isSelected ? "z-10" : ""}
+      className={cn(isSelected && "z-10", "bg-transparent")}
     >
       <div
         className={cn(
           `
-          h-full w-full rounded-xl p-4 text-3xl
+          w-full h-full bg-transparent
+          rounded-xl p-4 text-3xl
           flex items-center justify-center
-          border-3 border-dashed
+          border-2 border-dashed
+          pointer-events-none
           `,
-          isSelected
-            ? "border-pink-500 bg-pink-500/10"
-            : "border-pink-300/50 bg-background/80",
+          isSelected ? "border-pink-500 bg-pink-500/10" : "border-transparent",
         )}
       >
-        <span className="pointer-events-none capitalize">
-          <Comp />
-        </span>
+        <Comp />
       </div>
     </Rnd>
   );
@@ -130,6 +141,7 @@ const CanvasStage = (props: CanvasStageProps) => {
         // Outer wrapper (scaled size, reserves preview space)
         <div
           className={`
+            preview-bg
             relative shadow-md
             outline-2 outline-dashed outline-pink-400/60
             `}

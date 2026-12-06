@@ -1,6 +1,9 @@
 import { create } from "zustand";
 import type { Widget } from "@/types";
-import { clampWidget } from "@/components/dashboard/editor/editor-helpers";
+import {
+  clampWidget,
+  getHeight,
+} from "@/components/dashboard/editor/editor-helpers";
 import type { Ratio } from "@/components/dashboard/editor/editor-constants";
 import { RESOLUTIONS } from "@/components/dashboard/editor/editor-constants";
 import type { WidgetType } from "@/components/dashboard/editor/editor-constants";
@@ -40,16 +43,14 @@ const useEditorStore = create<EditorState>((set) => ({
   // Add widget
   addWidget: (type: WidgetType, item: WidgetRegistryItem, x = 200, y = 200) =>
     set((state) => {
+      const w = item.defaultSize.w;
+      const h = getHeight(w, item.defaultSize["aspect-ratio"]);
+
       const widget: Widget = clampWidget(
-        {
-          id: crypto.randomUUID(),
-          widget_type: type,
-          x,
-          y,
-          ...item.defaultSize,
-        },
+        { id: crypto.randomUUID(), widget_type: type, x, y, w, h },
         RESOLUTIONS[state.ratio],
       );
+
       return {
         widgets: [...state.widgets, widget],
         selectedId: widget.id,

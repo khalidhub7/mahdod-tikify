@@ -39,7 +39,7 @@ export const WidgetLibrary = () => {
                   p-fluid-4 text-fluid-sm md:w-full
                   flex items-center gap-fluid-4
                   rounded-lg border
-        
+                  
                   hover:border-pink-400 hover:bg-pink-50/50
                   dark:hover:bg-pink-950/20
                   `}

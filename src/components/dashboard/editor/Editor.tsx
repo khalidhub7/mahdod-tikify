@@ -2,6 +2,7 @@
 
 import { toast } from "sonner";
 import { Toolbar } from "./Toolbar";
+import { getHeight } from "./editor-helpers";
 import { EditorCanvas } from "./EditorCanvas";
 import type { Widget, Overlay } from "@/types";
 import { WidgetLibrary } from "./WidgetLibrary";
@@ -11,7 +12,6 @@ import { createClient } from "@/lib/supabase/client";
 import { selectSelectedWidget } from "./useEditorStore";
 import { RESOLUTIONS, WIDGETS } from "./editor-constants";
 import { useEffect, useId, useState, useRef } from "react";
-import { selectHasUnsavedChanges } from "./useEditorStore";
 import type { Ratio, WidgetType } from "./editor-constants";
 import { selectWidgets, useEditorStore } from "./useEditorStore";
 import { selectinitialwidgets, selectRatio } from "./useEditorStore";
@@ -57,7 +57,6 @@ const Editor = ({ overlay, initialWidgets }: EditorProps) => {
   const [isSaving, setIsSaving] = useState(false);
 
   // store
-  const hasUnsavedChanges = useEditorStore(selectHasUnsavedChanges);
   const selectedWidget = useEditorStore(selectSelectedWidget);
   const lastDbWidgets = useEditorStore(selectinitialwidgets);
   const widgets = useEditorStore(selectWidgets);
@@ -121,6 +120,9 @@ const Editor = ({ overlay, initialWidgets }: EditorProps) => {
       });
       if (error) throw error;
 
+      // mark as saved
+      resetEditor(widgets, ratio);
+
       toast.success("Changes saved successfully!", { id: "save-editor" });
     } catch {
       toast.error("Failed to save changes.", { id: "save-editor" });
@@ -135,15 +137,21 @@ const Editor = ({ overlay, initialWidgets }: EditorProps) => {
 
     const type = event.dataTransfer.getData("application/widget") as WidgetType;
 
+    if (!type || !WIDGETS[type]) return;
+
     const Widgetregistry = WIDGETS[type];
 
     // the rect is scaled, so convert screen pixels back to logical pixels
     const bounds = event.currentTarget.getBoundingClientRect();
 
+    const h = getHeight(
+      Widgetregistry.defaultSize.w,
+      Widgetregistry.defaultSize["aspect-ratio"],
+    );
+
     const x =
       (event.clientX - bounds.left) / scale - Widgetregistry.defaultSize.w / 2;
-    const y =
-      (event.clientY - bounds.top) / scale - Widgetregistry.defaultSize.h / 2;
+    const y = (event.clientY - bounds.top) / scale - h / 2;
     addWidget(type, Widgetregistry, x, y);
   };
 
@@ -190,7 +198,7 @@ const Editor = ({ overlay, initialWidgets }: EditorProps) => {
         flex flex-col
         rounded-xl overflow-hidden m-fluid-2
         min-h-[calc(100dvh-4rem)]
-        border bg-background
+        border bg-background shadow-md
         `}
     >
       <Toolbar

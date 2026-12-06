@@ -24,7 +24,7 @@ npx tsx --env-file=.env src/lib/euler.ts
 node --env-file=.env --import=tsx scripts/delete-user.ts
 
 
-find src/components/dashboard/editor/ -type f -exec sh -c '
+find src/components/dashboard/editor/ src/components/dashboard/widgets -type f -exec sh -c '
   echo "- $(basename "$1")"
   fold -w 100 "$1"
   echo
