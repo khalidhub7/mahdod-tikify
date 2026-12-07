@@ -1,25 +1,26 @@
 "use client";
 
 import { Trash2 } from "lucide-react";
-import { RATIO_OPTIONS, WIDGETS } from "./editor-constants";
+import { getHeight } from "./editor-helpers";
 import { selectSelectedId } from "./useEditorStore";
 import { Button } from "@/components/ui/shadcn/button";
 import { Ratio, RESOLUTIONS } from "./editor-constants";
 import { NumberField, SelectField } from "./EditorFields";
+import { RATIO_OPTIONS, WIDGETS } from "./editor-constants";
 import { selectDeleteWidget, selectRatio } from "./useEditorStore";
 import { selectUpdateWidget, useEditorStore } from "./useEditorStore";
 import { selectSelectedWidget, selectUpdateRatio } from "./useEditorStore";
-import { Widget } from "@/types";
-import { getHeight } from "./editor-helpers";
 
 const WidgetSettings = () => {
-  const deleteWidget = useEditorStore(selectDeleteWidget);
-  const selectedId = useEditorStore(selectSelectedId) as string;
-
-  const selectedWidget = useEditorStore(selectSelectedWidget);
+  // zustand
   const ratio = useEditorStore(selectRatio);
-  const size = RESOLUTIONS[ratio];
+  const selectedId = useEditorStore(selectSelectedId) as string;
+  const selectedWidget = useEditorStore(selectSelectedWidget);
+  const deleteWidget = useEditorStore(selectDeleteWidget);
   const updateWidget = useEditorStore(selectUpdateWidget);
+
+  // derived
+  const size = RESOLUTIONS[ratio];
 
   let minHeight = 0;
   if (selectedWidget) {
@@ -53,47 +54,50 @@ const WidgetSettings = () => {
         {/* widget position fields */}
         {selectedWidget ? (
           <>
+            {/* x field */}
             <NumberField
               label="X"
-              value={selectedWidget.x}
+              initValue={selectedWidget.x}
               min={0}
               max={size.width - selectedWidget.w}
-              onChange={(value) =>
-                updateWidget(selectedWidget.id, { x: value })
-              }
+              onChange={(value) => {
+                updateWidget(selectedWidget.id, { x: value });
+              }}
             />
+
+            {/* y field */}
             <NumberField
               label="Y"
-              value={selectedWidget.y}
+              initValue={selectedWidget.y}
               min={0}
               max={size.height - selectedWidget.h}
-              onChange={(value) =>
-                updateWidget(selectedWidget.id, { y: value })
-              }
+              onChange={(value) => {
+                updateWidget(selectedWidget.id, { y: value });
+              }}
             />
-          </>
-        ) : undefined}
 
-        {/* widget size fields */}
-        {selectedWidget ? (
-          <>
+            {/* width field */}
             <NumberField
               label="Width"
-              value={selectedWidget.w}
+              initValue={selectedWidget.w}
               min={WIDGETS[selectedWidget.widget_type].defaultSize.w}
               max={size.width - selectedWidget.x}
-              onChange={(value) =>
-                updateWidget(selectedWidget.id, { w: value })
-              }
+
+              onChange={(value) => {
+                updateWidget(selectedWidget.id, { w: value });
+              }}
             />
+
+            {/* height field */}
             <NumberField
               label="Height"
-              value={selectedWidget.h}
+              initValue={selectedWidget.h}
               min={minHeight}
               max={size.height - selectedWidget.y}
-              onChange={(value) =>
-                updateWidget(selectedWidget.id, { h: value })
-              }
+
+              onChange={(value) => {
+                updateWidget(selectedWidget.id, { h: value });
+              }}
             />
           </>
         ) : undefined}

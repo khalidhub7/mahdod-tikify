@@ -1,55 +1,46 @@
 "use client";
 
 import { useId, useState } from "react";
-import { clamp } from "./editor-helpers";
 import { Input } from "@/components/ui/shadcn/input";
 import { Label } from "@/components/ui/shadcn/label";
-
-type NumberFieldProps = {
-  label: string;
-  value: number;
-  min: number;
-  max?: number;
-  onChange: (value: number) => void;
-};
 
 type SelectFieldProps = {
   label: string;
   value: string;
+  onChange: (newValue: string) => void;
   options: readonly { value: string; label: string }[];
-  onChange: (value: string) => void;
 };
 
-export const NumberField = ({
-  label,
-  value,
-  min,
+type NumberFieldProps = {
+  initValue: number;
+  max: number;
+  min: number;
+  label: string;
+  onChange: (newValue: number) => void;
+};
+
+const NumberField = ({
+  initValue,
   max,
+  min,
+  label,
   onChange,
 }: NumberFieldProps) => {
   const id = useId();
-  const [draft, setDraft] = useState(String(value));
-  const [previousValue, setPreviousValue] = useState(value);
+  const [value, setValue] = useState(initValue);
+  const [prevValue, setPrevValue] = useState(initValue);
 
-  if (value !== previousValue) {
-    setPreviousValue(value);
-    setDraft(String(value));
+  if (initValue !== prevValue) {
+    setValue(initValue);
+    setPrevValue(initValue);
   }
 
-  const commit = () => {
-    const next = Number(draft);
-
-    if (draft.trim() === "" || Number.isNaN(next)) {
-      setDraft(String(value));
-      return;
-    }
-
-    onChange(clamp(Math.round(next), min, max ?? Infinity));
-  };
-
   return (
-    <div className="space-y-fluid-2">
-      <Label htmlFor={id} className="text-fluid-sm">
+    <div className="space-y-fluid-1 ">
+      <Label
+        htmlFor={id}
+        className="pl-fluid-2 text-fluid-sm text-foreground/80"
+      >
         {label}
       </Label>
       <Input
@@ -58,23 +49,21 @@ export const NumberField = ({
         inputMode="numeric"
         min={min}
         max={max}
-        value={draft}
-        onChange={(event) => setDraft(event.target.value)}
-        onBlur={commit}
-        onKeyDown={(event) => {
-          if (event.key === "Enter") commit();
+        value={value}
+
+        onChange={(event) => setValue(Number(event.target.value))}
+        onBlur={(event) => {
+          const newValue = Number(event.target.value);
+          onChange(newValue);
         }}
+
+        className="text-fluid-sm"
       />
     </div>
   );
 };
 
-export const SelectField = ({
-  label,
-  value,
-  options,
-  onChange,
-}: SelectFieldProps) => {
+const SelectField = ({ label, value, options, onChange }: SelectFieldProps) => {
   const id = useId();
 
   return (
@@ -100,3 +89,5 @@ export const SelectField = ({
     </div>
   );
 };
+
+export { NumberField, SelectField };
