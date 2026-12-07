@@ -9,6 +9,6 @@ const svg = decodeURIComponent(data.slice(data.indexOf(",") + 1));
 console.log(svg);
  */
 
-const obj = { name: "Khalid", age: 25 };
+const num = Number("")
 
-console.log(Object.entries(obj));
+console.log(num);

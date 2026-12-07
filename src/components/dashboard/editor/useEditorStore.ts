@@ -62,6 +62,7 @@ const useEditorStore = create<EditorState>((set) => ({
   updateWidget: (id, values) =>
     set((state) => {
       const currentWidget = state.widgets.find((w) => w.id === id);
+
       if (!currentWidget) return state;
 
       const updatedWidget = clampWidget(

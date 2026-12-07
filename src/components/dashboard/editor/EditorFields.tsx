@@ -1,8 +1,17 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { Input } from "@/components/ui/shadcn/input";
 import { Label } from "@/components/ui/shadcn/label";
+
+import {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/shadcn/select";
 
 type SelectFieldProps = {
   label: string;
@@ -12,31 +21,21 @@ type SelectFieldProps = {
 };
 
 type NumberFieldProps = {
-  initValue: number;
+  value: number;
   max: number;
   min: number;
   label: string;
   onChange: (newValue: number) => void;
 };
 
-const NumberField = ({
-  initValue,
-  max,
-  min,
-  label,
-  onChange,
-}: NumberFieldProps) => {
-  const id = useId();
-  const [value, setValue] = useState(initValue);
-  const [prevValue, setPrevValue] = useState(initValue);
+const NumberField = (props: NumberFieldProps) => {
+  const { value, max, min, label, onChange } = props;
 
-  if (initValue !== prevValue) {
-    setValue(initValue);
-    setPrevValue(initValue);
-  }
+  const id = useId();
+  const [localValue, setLocalValue] = useState(value);
 
   return (
-    <div className="space-y-fluid-1 ">
+    <div className="space-y-fluid-1">
       <Label
         htmlFor={id}
         className="pl-fluid-2 text-fluid-sm text-foreground/80"
@@ -49,13 +48,10 @@ const NumberField = ({
         inputMode="numeric"
         min={min}
         max={max}
-        value={value}
+        value={localValue}
 
-        onChange={(event) => setValue(Number(event.target.value))}
-        onBlur={(event) => {
-          const newValue = Number(event.target.value);
-          onChange(newValue);
-        }}
+        onChange={(e) => setLocalValue(Number(e.target.value))}
+        onBlur={() => onChange(localValue)}
 
         className="text-fluid-sm"
       />
@@ -71,21 +67,29 @@ const SelectField = ({ label, value, options, onChange }: SelectFieldProps) => {
       <Label htmlFor={id} className="text-fluid-sm">
         {label}
       </Label>
-      <select
+
+      <Select
+        items={options}
         id={id}
         value={value}
-        onChange={(event) => onChange(event.target.value)}
-        className={`
-          w-full rounded-md px-fluid-4 py-fluid-3
-          border bg-background text-fluid-sm
-          `}
+        onValueChange={(selectedValue) =>
+          selectedValue && onChange(selectedValue)
+        }
       >
-        {options.map((option) => (
-          <option key={option.value} value={option.value}>
-            {option.label}
-          </option>
-        ))}
-      </select>
+        <SelectTrigger className="w-45">
+          <SelectValue placeholder={label} />
+        </SelectTrigger>
+
+        <SelectContent className="w-full">
+          <SelectGroup>
+            {options.map((item) => (
+              <SelectItem key={item.value} value={item.value}>
+                {item.label}
+              </SelectItem>
+            ))}
+          </SelectGroup>
+        </SelectContent>
+      </Select>
     </div>
   );
 };

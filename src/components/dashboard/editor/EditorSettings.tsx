@@ -14,7 +14,7 @@ import { selectSelectedWidget, selectUpdateRatio } from "./useEditorStore";
 const WidgetSettings = () => {
   // zustand
   const ratio = useEditorStore(selectRatio);
-  const selectedId = useEditorStore(selectSelectedId) as string;
+  const selectedId = useEditorStore(selectSelectedId);
   const selectedWidget = useEditorStore(selectSelectedWidget);
   const deleteWidget = useEditorStore(selectDeleteWidget);
   const updateWidget = useEditorStore(selectUpdateWidget);
@@ -23,6 +23,7 @@ const WidgetSettings = () => {
   const size = RESOLUTIONS[ratio];
 
   let minHeight = 0;
+
   if (selectedWidget) {
     const { w, "aspect-ratio": widgetRatio } =
       WIDGETS[selectedWidget.widget_type].defaultSize;
@@ -36,7 +37,7 @@ const WidgetSettings = () => {
           WIDGET SETTINGS
         </h3>
 
-        {!selectedWidget ? undefined : (
+        {!selectedWidget || !selectedId ? undefined : (
           <Button
             type="button"
             variant="ghost"
@@ -52,12 +53,12 @@ const WidgetSettings = () => {
 
       <div className="grid grid-cols-2 gap-fluid-4 md:grid-cols-1">
         {/* widget position fields */}
-        {selectedWidget ? (
+        {!selectedWidget || !selectedId ? undefined : (
           <>
             {/* x field */}
             <NumberField
               label="X"
-              initValue={selectedWidget.x}
+              value={selectedWidget.x}
               min={0}
               max={size.width - selectedWidget.w}
               onChange={(value) => {
@@ -68,7 +69,7 @@ const WidgetSettings = () => {
             {/* y field */}
             <NumberField
               label="Y"
-              initValue={selectedWidget.y}
+              value={selectedWidget.y}
               min={0}
               max={size.height - selectedWidget.h}
               onChange={(value) => {
@@ -79,7 +80,7 @@ const WidgetSettings = () => {
             {/* width field */}
             <NumberField
               label="Width"
-              initValue={selectedWidget.w}
+              value={selectedWidget.w}
               min={WIDGETS[selectedWidget.widget_type].defaultSize.w}
               max={size.width - selectedWidget.x}
 
@@ -91,7 +92,7 @@ const WidgetSettings = () => {
             {/* height field */}
             <NumberField
               label="Height"
-              initValue={selectedWidget.h}
+              value={selectedWidget.h}
               min={minHeight}
               max={size.height - selectedWidget.y}
 
@@ -100,7 +101,7 @@ const WidgetSettings = () => {
               }}
             />
           </>
-        ) : undefined}
+        )}
       </div>
     </section>
   );

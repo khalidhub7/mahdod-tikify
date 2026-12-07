@@ -25,9 +25,7 @@ const RESOLUTIONS = {
   "9/16": { width: 1080, height: 1920, label: "Portrait (9:16)" },
   "1/1": { width: 1080, height: 1080, label: "Square (1:1)" },
 };
-type Ratio = keyof typeof RESOLUTIONS;
 
-const BACKGROUNDS = [{ value: "transparent", label: "Transparent" }];
 
 const RATIO_OPTIONS = (Object.keys(RESOLUTIONS) as Ratio[]).map((value) => {
   return {
@@ -35,6 +33,10 @@ const RATIO_OPTIONS = (Object.keys(RESOLUTIONS) as Ratio[]).map((value) => {
     label: RESOLUTIONS[value].label,
   };
 });
+
+type Ratio = keyof typeof RESOLUTIONS;
+
+const BACKGROUNDS = [{ value: "transparent", label: "Transparent" }];
 
 export type { WidgetRegistryItem, Ratio, WidgetType };
 export { WIDGETS, BACKGROUNDS, RESOLUTIONS, RATIO_OPTIONS };
