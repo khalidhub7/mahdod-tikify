@@ -3,15 +3,11 @@
 import { useEffect, useId, useState } from "react";
 import { Input } from "@/components/ui/shadcn/input";
 import { Label } from "@/components/ui/shadcn/label";
-
-import {
-  Select,
-  SelectContent,
-  SelectGroup,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/shadcn/select";
+import { Tooltip } from "@/components/ui/shadcn/tooltip";
+import { SelectValue, Select } from "@/components/ui/shadcn/select";
+import { SelectItem, SelectTrigger } from "@/components/ui/shadcn/select";
+import { SelectContent, SelectGroup } from "@/components/ui/shadcn/select";
+import { TooltipContent, TooltipTrigger } from "@/components/ui/shadcn/tooltip";
 
 type SelectFieldProps = {
   label: string;
@@ -34,6 +30,11 @@ const NumberField = (props: NumberFieldProps) => {
   const id = useId();
   const [localValue, setLocalValue] = useState(value);
 
+  useEffect(() => {
+    setLocalValue(value);
+  }, [value]);
+  const disabled = label === "Height";
+
   return (
     <div className="space-y-fluid-1">
       <Label
@@ -42,19 +43,48 @@ const NumberField = (props: NumberFieldProps) => {
       >
         {label}
       </Label>
-      <Input
-        id={id}
-        type="number"
-        inputMode="numeric"
-        min={min}
-        max={max}
-        value={localValue}
 
-        onChange={(e) => setLocalValue(Number(e.target.value))}
-        onBlur={() => onChange(localValue)}
+      {disabled ? (
+        <Tooltip>
+          <TooltipTrigger
+            render={
+              <span>
+                <Input
+                  id={id}
+                  type="number"
+                  inputMode="numeric"
+                  disabled
+                  min={min}
+                  max={max}
+                  value={localValue}
 
-        className="text-fluid-sm"
-      />
+                  onChange={(e) => setLocalValue(Number(e.target.value))}
+                  onBlur={() => onChange(localValue)}
+                  className="text-fluid-sm"
+                />
+              </span>
+            }
+          />
+          <TooltipContent side={"bottom"}>
+            {!disabled ? undefined : (
+              <p>Height adjusts automatically to the aspect ratio</p>
+            )}
+          </TooltipContent>
+        </Tooltip>
+      ) : (
+        <Input
+          id={id}
+          type="number"
+          inputMode="numeric"
+          min={min}
+          max={max}
+          value={localValue}
+
+          onChange={(e) => setLocalValue(Number(e.target.value))}
+          onBlur={() => onChange(localValue)}
+          className="text-fluid-sm"
+        />
+      )}
     </div>
   );
 };

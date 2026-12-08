@@ -26,7 +26,6 @@ const RESOLUTIONS = {
   "1/1": { width: 1080, height: 1080, label: "Square (1:1)" },
 };
 
-
 const RATIO_OPTIONS = (Object.keys(RESOLUTIONS) as Ratio[]).map((value) => {
   return {
     value,
