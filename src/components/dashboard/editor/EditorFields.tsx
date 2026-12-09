@@ -9,6 +9,15 @@ import { SelectItem, SelectTrigger } from "@/components/ui/shadcn/select";
 import { SelectContent, SelectGroup } from "@/components/ui/shadcn/select";
 import { TooltipContent, TooltipTrigger } from "@/components/ui/shadcn/tooltip";
 
+type NumberFieldProps = {
+  max: number;
+  min: number;
+  value: number;
+  label: string;
+  disabled?: boolean;
+  onChange: (newValue: number) => void;
+};
+
 type SelectFieldProps = {
   label: string;
   value: string;
@@ -16,16 +25,8 @@ type SelectFieldProps = {
   options: readonly { value: string; label: string }[];
 };
 
-type NumberFieldProps = {
-  value: number;
-  max: number;
-  min: number;
-  label: string;
-  onChange: (newValue: number) => void;
-};
-
 const NumberField = (props: NumberFieldProps) => {
-  const { value, max, min, label, onChange } = props;
+  const { value, max, min, label, disabled, onChange } = props;
 
   const id = useId();
   const [localValue, setLocalValue] = useState(value);
@@ -33,7 +34,6 @@ const NumberField = (props: NumberFieldProps) => {
   useEffect(() => {
     setLocalValue(value);
   }, [value]);
-  const disabled = label === "Height";
 
   return (
     <div className="space-y-fluid-1">
@@ -58,17 +58,15 @@ const NumberField = (props: NumberFieldProps) => {
                   max={max}
                   value={localValue}
 
-                  onChange={(e) => setLocalValue(Number(e.target.value))}
-                  onBlur={() => onChange(localValue)}
+                  /* onChange={(e) => setLocalValue(Number(e.target.value))}
+                  onBlur={() => onChange(localValue)} */
                   className="text-fluid-sm"
                 />
               </span>
             }
           />
           <TooltipContent side={"bottom"}>
-            {!disabled ? undefined : (
-              <p>Height adjusts automatically to the aspect ratio</p>
-            )}
+            <p>Height adjusts automatically to the aspect ratio</p>
           </TooltipContent>
         </Tooltip>
       ) : (
@@ -102,9 +100,11 @@ const SelectField = ({ label, value, options, onChange }: SelectFieldProps) => {
         items={options}
         id={id}
         value={value}
-        onValueChange={(selectedValue) =>
-          selectedValue && onChange(selectedValue)
-        }
+        onValueChange={(selectedValue) => {
+          if (selectedValue) {
+            onChange(selectedValue);
+          }
+        }}
       >
         <SelectTrigger className="w-45">
           <SelectValue placeholder={label} />
@@ -112,9 +112,9 @@ const SelectField = ({ label, value, options, onChange }: SelectFieldProps) => {
 
         <SelectContent className="w-full">
           <SelectGroup>
-            {options.map((item) => (
-              <SelectItem key={item.value} value={item.value}>
-                {item.label}
+            {options.map((option) => (
+              <SelectItem key={option.value} value={option.value}>
+                {option.label}
               </SelectItem>
             ))}
           </SelectGroup>

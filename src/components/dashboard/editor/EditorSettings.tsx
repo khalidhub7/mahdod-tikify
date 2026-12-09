@@ -91,6 +91,7 @@ const WidgetSettings = () => {
 
             {/* height field */}
             <NumberField
+              disabled
               label="Height"
               value={selectedWidget.h}
               min={minHeight}
